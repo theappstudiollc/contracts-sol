@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.4;
+pragma solidity ^0.8.24;
 
-import "./RandomizationErrors.sol";
+import {PercentagesGreaterThan100} from "./RandomizationErrors.sol";
 
 /// @title Randomization library
+/// @notice Lightweight library used for basic randomization capabilities for ERC-721 tokens when an Oracle is not available
 /// @dev Lightweight library used for basic randomization capabilities for ERC-721 tokens when an Oracle is not available
 library Randomization {
-	/// Returns a value based on the spread of a random uint8 seed and provided percentages
+	/// @notice Returns a value based on the spread of a random uint8 seed and provided percentages
 	/// @dev The last percentage is assumed if the sum of all elements do not add up to 100, in which case the length of the array is returned
 	/// @param random A uint8 random value
 	/// @param percentages An array of percentages
@@ -16,7 +17,7 @@ library Randomization {
 			// `spread` is bounded with uint8 max, `i` is bounded by `percentages`, `remainingPercent` is checked before -=
 			uint256 spread = ((3921 * uint256(random)) / 10000) % 100; // 0-255 needs to be balanced to evenly spread with % 100
 			uint256 remainingPercent = 100;
-			for (uint256 i = 0; i < percentages.length; i++) {
+			for (uint256 i = 0; i < percentages.length; ++i) {
 				uint256 nextPercentage = percentages[i];
 				if (remainingPercent < nextPercentage) revert PercentagesGreaterThan100();
 				remainingPercent -= nextPercentage;
@@ -28,7 +29,7 @@ library Randomization {
 		return percentages.length;
 	}
 
-	/// Returns a random seed suitable for ERC-721 attribute generation when an Oracle such as Chainlink VRF is not available to a contract
+	/// @notice Returns a random seed suitable for ERC-721 attribute generation when an Oracle such as Chainlink VRF is not available to a contract
 	/// @dev Not suitable for mission-critical code. Always be sure to perform an analysis of your randomization before deploying to production
 	/// @param initialSeed A uint256 that seeds the randomization function
 	/// @return A seed that can be used for attribute generation, which may also be used as the `initialSeed` for a future call

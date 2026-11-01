@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.0;
+pragma solidity ^0.8.24;
 
 /// @title ISVG image library types interface
+/// @notice Allows Solidity files to reference the library's input and return types without referencing the library itself
 /// @dev Allows Solidity files to reference the library's input and return types without referencing the library itself
 interface ISVGTypes {
 	/// Represents a color in RGB format with alpha

@@ -1,15 +1,18 @@
-import hardhatToolboxViem from "@nomicfoundation/hardhat-toolbox-viem"
+import hardhatNetworkHelpers from "@nomicfoundation/hardhat-network-helpers"
+import hardhatNodeTestRunner from "@nomicfoundation/hardhat-node-test-runner"
+import hardhatViem from "@nomicfoundation/hardhat-viem"
+import hardhatViemAssertions from "@nomicfoundation/hardhat-viem-assertions"
 import { defineConfig } from "hardhat/config"
 
-// solc 0.8.12 does not accept the osaka hardfork. Leave evmVersion unset.
 const config = defineConfig({
-	plugins: [hardhatToolboxViem],
+	plugins: [hardhatNodeTestRunner, hardhatViem, hardhatViemAssertions, hardhatNetworkHelpers],
 	solidity: {
 		compilers: [
 			{
-				version: "0.8.12",
+				version: "0.8.38",
 				settings: {
 					optimizer: { enabled: true },
+					evmVersion: "osaka",
 				},
 			},
 		],

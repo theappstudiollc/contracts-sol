@@ -5,5 +5,3 @@ coverage
 coverage.json
 dist
 yarn.lock
-# existing product editor file; changing it is an escalation
-.devcontainer

@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.12;
+pragma solidity ^0.8.24;
 
-import "@openzeppelin/contracts/utils/Strings.sol";
-import "../interfaces/ISVGTypes.sol";
-import "./OnChain.sol";
-import "./SVGErrors.sol";
+import {Strings} from "@openzeppelin/contracts/utils/Strings.sol";
+import {ISVGTypes} from "../interfaces/ISVGTypes.sol";
+import {OnChain} from "./OnChain.sol";
+import {RatioInvalid} from "./SVGErrors.sol";
 
 /// @title SVG image library
+/// @notice These methods are best suited towards view/pure only function calls (ALL the way through the call stack).
 /**
  * @dev These methods are best suited towards view/pure only function calls (ALL the way through the call stack).
  * Do not waste gas using these methods in functions that also update state, unless your need requires it.
@@ -14,7 +15,7 @@ import "./SVGErrors.sol";
 library SVG {
 	using Strings for uint256;
 
-	/// Returns a named element based on the supplied attributes and contents
+	/// @notice Returns a named element based on the supplied attributes and contents
 	/// @dev attributes and contents is usually generated from string.concat, attributes is expecting a leading space
 	/// @param name The name of the element
 	/// @param attributes The attributes of the element, with a leading space
@@ -33,7 +34,7 @@ library SVG {
 			);
 	}
 
-	/// Returns the root SVG attributes based on the supplied width and height
+	/// @notice Returns the root SVG attributes based on the supplied width and height
 	/// @dev includes necessary leading space for createElement's `attributes` parameter
 	/// @param width The width of the SVG view box
 	/// @param height The height of the SVG view box
@@ -49,7 +50,7 @@ library SVG {
 			);
 	}
 
-	/// Returns an RGB string suitable as an attribute for SVG elements based on the supplied Color and ColorType
+	/// @notice Returns an RGB string suitable as an attribute for SVG elements based on the supplied Color and ColorType
 	/// @dev includes necessary leading space for all types _except_ None
 	/// @param attribute The `ISVGTypes.ColorAttribute` of the desired attribute
 	/// @param value The converted color value
@@ -63,7 +64,7 @@ library SVG {
 		return _attribute("stroke", value); // Fallback to Stroke
 	}
 
-	/// Returns an RGB color attribute value
+	/// @notice Returns an RGB color attribute value
 	/// @param color The `ISVGTypes.Color` of the color
 	/// @return a string representing the url attribute value
 	function colorAttributeRGBValue(ISVGTypes.Color memory color) internal pure returns (string memory) {
@@ -78,14 +79,14 @@ library SVG {
 			);
 	}
 
-	/// Returns a URL color attribute value
+	/// @notice Returns a URL color attribute value
 	/// @param url The url to the color
 	/// @return a string representing the url attribute value
 	function colorAttributeURLValue(string memory url) internal pure returns (string memory) {
 		return _colorValue(ISVGTypes.ColorAttributeKind.URL, url);
 	}
 
-	/// Returns an `ISVGTypes.Color` that is brightened by the provided percentage
+	/// @notice Returns an `ISVGTypes.Color` that is brightened by the provided percentage
 	/// @param source The `ISVGTypes.Color` to brighten
 	/// @param percentage The percentage of brightness to apply
 	/// @param minimumBump A minimum increase for each channel to ensure dark Colors also brighten
@@ -113,7 +114,7 @@ library SVG {
 		color.alpha = 0xFF;
 	}
 
-	/// Returns a mixed Color by balancing the ratio of `color1` over `color2`, with a total percentage (for overmixing and undermixing outside the source bounds)
+	/// @notice Returns a mixed Color by balancing the ratio of `color1` over `color2`, with a total percentage (for overmixing and undermixing outside the source bounds)
 	/// @dev Reverts with `RatioInvalid()` if `ratioPercentage` is > 100
 	/// @param color1 The first `ISVGTypes.Color` to mix
 	/// @param color2 The second `ISVGTypes.Color` to mix
@@ -133,7 +134,7 @@ library SVG {
 		color.alpha = _mixComponents(color1.alpha, color2.alpha, ratioPercentage, totalPercentage);
 	}
 
-	/// Returns a proportionally-randomized Color between the start and stop colors using a random Color seed
+	/// @notice Returns a proportionally-randomized Color between the start and stop colors using a random Color seed
 	/// @dev Each component (r,g,b) will move proportionally together in the direction from start to stop
 	/// @param start The starting bound of the `ISVGTypes.Color` to randomize
 	/// @param stop The stopping bound of the `ISVGTypes.Color` to randomize
@@ -146,7 +147,9 @@ library SVG {
 	) internal pure returns (ISVGTypes.Color memory color) {
 		unchecked {
 			// `percent` calculation is always within uint8 because of % 101
-			uint8 percent = uint8(((1320 * (uint(random.red) + uint(random.green) + uint(random.blue))) / 10000) % 101); // Range is from 0-100
+			uint8 percent = uint8(
+				((1320 * (uint256(random.red) + uint256(random.green) + uint256(random.blue))) / 10000) % 101
+			); // Range is from 0-100
 			color.red = _randomizeComponent(start.red, stop.red, random.red, percent);
 			color.green = _randomizeComponent(start.green, stop.green, random.green, percent);
 			color.blue = _randomizeComponent(start.blue, stop.blue, random.blue, percent);
@@ -165,9 +168,9 @@ library SVG {
 	) private pure returns (uint8 result) {
 		unchecked {
 			// `brightenedComponent` is always >= `wideComponent` because of the +100
-			uint wideComponent = uint(component);
-			uint brightenedComponent = (wideComponent * (uint(percentage) + 100)) / 100;
-			uint wideMinimumBump = uint(minimumBump);
+			uint256 wideComponent = uint256(component);
+			uint256 brightenedComponent = (wideComponent * (uint256(percentage) + 100)) / 100;
+			uint256 wideMinimumBump = uint256(minimumBump);
 			if (brightenedComponent - wideComponent < wideMinimumBump) {
 				brightenedComponent = wideComponent + wideMinimumBump;
 			}
@@ -194,9 +197,9 @@ library SVG {
 	) private pure returns (uint8 component) {
 		unchecked {
 			// `ratioPercentage` is <= 100 because of the check in mixColors()
-			uint mixedComponent =
-				((uint(component1) * ratioPercentage + uint(component2) * (100 - uint(ratioPercentage))) *
-					uint(totalPercentage)) / 10000;
+			uint256 mixedComponent =
+				((uint256(component1) * ratioPercentage + uint256(component2) * (100 - uint256(ratioPercentage))) *
+					uint256(totalPercentage)) / 10000;
 			if (mixedComponent > 0xFF) {
 				component = 0xFF; // Clamp to 8 bits
 			} else {
@@ -218,7 +221,7 @@ library SVG {
 			(uint8 floor, uint8 ceiling) = start < stop ? (start, stop) : (stop, start);
 			unchecked {
 				// `ceiling` is always > `floor`, thus -1 from `random` is ok
-				component = floor + uint8((uint(ceiling - (random & 0x01) - floor) * uint(percent)) / 100);
+				component = floor + uint8((uint256(ceiling - (random & 0x01) - floor) * uint256(percent)) / 100);
 			}
 		}
 	}

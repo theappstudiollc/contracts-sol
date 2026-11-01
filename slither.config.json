@@ -1,0 +1,5 @@
+{
+	"detectors_to_exclude": "pragma",
+	"filter_paths": "node_modules",
+	"skip_clean": true
+}

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.4;
+pragma solidity ^0.8.24;
 
-import "@openzeppelin/contracts/utils/Context.sol";
-import "../interfaces/ISubscribableService.sol";
+import {Context} from "@openzeppelin/contracts/utils/Context.sol";
+import {ISubscribableService} from "../interfaces/ISubscribableService.sol";
 
 /// Error thrown when a call to subscribe uses an address that is already subscribed
 /// @dev This error is meant to save money on inadvertant calls to re-subscribe
@@ -37,7 +37,7 @@ abstract contract SubscribableService is ISubscribableService, Context {
 	/// @dev This value is internal in case subclasses wish to modify the value upon withdrawal or other change to the balance
 	uint256 internal collectedFees_;
 
-	/// Constructs a new instance of the SubscribableService support contract
+	/// @notice Constructs a new instance of the SubscribableService support contract
 	/// @param price The price in Wei for the services provided by the contract
 	constructor(uint256 price) {
 		subscriptionPrice_ = price;
@@ -49,19 +49,19 @@ abstract contract SubscribableService is ISubscribableService, Context {
 		_;
 	}
 
-	/// Returns the one-time price for access to all functions in a subscribable service
+	/// @notice Returns the one-time price for access to all functions in a subscribable service
 	function subscriptionPrice() public view returns (uint256) {
 		return subscriptionPrice_;
 	}
 
-	/// Returns whether the subscriber at address is subscribed to the service
+	/// @notice Returns whether the subscriber at address is subscribed to the service
 	/// @param subscriber The address for which the current subscription status is desired
 	/// @return A bool declaring whether the `subscriber` address has a subscription to the service
 	function isSubscribed(address subscriber) external view returns (bool) {
 		return subscribers_.lookup[subscriber];
 	}
 
-	/// Subscribes to the service, passing in the subscriptionPrice as payable
+	/// @notice Subscribes to the service, passing in the subscriptionPrice as payable
 	/// @param subscriber The address that is allowed to make calls to the service
 	function subscribe(address subscriber) external payable {
 		if (msg.value < subscriptionPrice()) revert InvalidSubscriptionPrice();

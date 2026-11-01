@@ -82,7 +82,7 @@ describe("Randomization", { concurrency: false }, function () {
 		let seed = BigInt(initialSeed)
 		const buckets = new Map<number, number>()
 		for (let i = 0; i < 255; i++) {
-			const nextSeed = await randomization.read.randomSeed([seed])
+			const nextSeed = (await randomization.read.randomSeed([seed])) as bigint
 			const bucket = Number(nextSeed & 0xffn)
 			const count = buckets.get(bucket)
 			if (count === undefined) buckets.set(bucket, 1)

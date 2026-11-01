@@ -53,7 +53,7 @@ describe("SubscribableService", { concurrency: false }, function () {
 	it("Should revert with InvalidSubscriptionPrice", async function () {
 		const price = await subscribableService.read.subscriptionPrice()
 		await viem.assertions.revertWithCustomError(
-			subscribableService.write.subscribe([subscribableService.address], { value: price - 1n }),
+			subscribableService.write.subscribe([subscribableService.address], { value: (price as bigint) - 1n }),
 			subscribableService,
 			"InvalidSubscriptionPrice",
 		)
@@ -90,10 +90,10 @@ describe("SubscribableService", { concurrency: false }, function () {
 	})
 
 	it("Should return correct subscribers", async function () {
-		assert.equal((await subscribableService.read.currentSubscribers()).length, 0)
+		assert.equal(((await subscribableService.read.currentSubscribers()) as Address[]).length, 0)
 		const price = await subscribableService.read.subscriptionPrice()
 		await subscribableService.write.subscribe([subscribableService.address], { value: price })
-		const subscribers = await subscribableService.read.currentSubscribers()
+		const subscribers = (await subscribableService.read.currentSubscribers()) as Address[]
 		assert.notEqual(subscribers.length, 0)
 		assert.equal(getAddress(subscribers[0]!), getAddress(subscribableService.address))
 	})
@@ -113,7 +113,11 @@ describe("SubscribableService", { concurrency: false }, function () {
 			onlyOwner,
 		)
 		await viem.assertions.revertWith(
-			subscribableService.write.withdraw({ account: impersonatedSigner.account }),
+			(
+				subscribableService.write.withdraw as (options: {
+					account: typeof impersonatedSigner.account
+				}) => Promise<unknown>
+			)({ account: impersonatedSigner.account }),
 			onlyOwner,
 		)
 	})

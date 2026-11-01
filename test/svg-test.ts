@@ -51,7 +51,12 @@ describe("SVG", { concurrency: false }, function () {
 		// NOTE: Focus on one color component to ensure a fast test
 		const redHash = new Map<number, number>()
 		for (let component = 0; component < 256; component++) {
-			const red = Number((await svg.read.randomizeColors([black, white, { red: component, green: component, blue: component, alpha: 0xff }])).red)
+			const randomized = (await svg.read.randomizeColors([
+				black,
+				white,
+				{ red: component, green: component, blue: component, alpha: 0xff },
+			])) as Color
+			const red = Number(randomized.red)
 			const count = redHash.get(red)
 			if (count === undefined) redHash.set(red, 1)
 			else redHash.set(red, count + 1)
@@ -169,10 +174,11 @@ describe("SVG", { concurrency: false }, function () {
 		expectColorToEqual(await svg.read.mixColors([black, white, 0, 97]), 0xf7f7f7, "black/white 97")
 	})
 
-	function expectColorToEqual(color: { red: number | bigint, green: number | bigint, blue: number | bigint }, expected: number, message = "") {
-		assert.equal(Number(color.red), expected >> 16, `${message}: red fail`)
-		assert.equal(Number(color.green), (expected & 0xff00) >> 8, `${message}: green fail`)
-		assert.equal(Number(color.blue), expected & 0xff, `${message}: blue fail`)
+	function expectColorToEqual(color: unknown, expected: number, message = "") {
+		const rgb = color as { red: number | bigint; green: number | bigint; blue: number | bigint }
+		assert.equal(Number(rgb.red), expected >> 16, `${message}: red fail`)
+		assert.equal(Number(rgb.green), (expected & 0xff00) >> 8, `${message}: green fail`)
+		assert.equal(Number(rgb.blue), expected & 0xff, `${message}: blue fail`)
 	}
 })
 

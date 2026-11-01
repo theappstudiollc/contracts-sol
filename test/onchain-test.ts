@@ -102,15 +102,15 @@ describe("OnChain", { concurrency: false }, function () {
 		])
 		const image = await onChain.read.keyValueString(["image", await onChain.read.svgImageURI([simpleSvgImage()])])
 		const contents = `${name}${await onChain.read.continuesWith([attributes])}${await onChain.read.continuesWith([image])}`
-		return onChain.read.dictionary([contents])
+		return onChain.read.dictionary([contents]) as Promise<string>
 	}
 
 	function simpleSvgImage() {
 		return "<svg viewBox='0 0 1 2' xmlns='http://www.w3.org/2000/svg' version='1.1'><path id='bottom' d='M0 2 L1 2 1 1 0 1 Z' fill='rgb(65,176,246)'/><path id='top' d='M0 1 L1 1 1 0 0 0 Z' fill='rgb(240,240,240)'/></svg>"
 	}
 
-	function expectValidJson(input: string, ...expectedKeys: string[]) {
-		const json = JSON.parse(input) as Record<string, unknown>
+	function expectValidJson(input: unknown, ...expectedKeys: string[]) {
+		const json = JSON.parse(input as string) as Record<string, unknown>
 		assert.notEqual(json, null)
 		assert.notEqual(json, undefined)
 		for (const expectedKey of expectedKeys) {

@@ -1,117 +1,139 @@
-import { expect } from "chai"
-import { ethers } from "hardhat"
-import { SignerWithAddress } from "@nomicfoundation/hardhat-ethers/signers"
-import { SubscribableServiceMock } from "../typechain-types"
-import { TransactionResponse, ZeroAddress } from "ethers"
+import assert from "node:assert/strict"
+import { beforeEach, describe, it } from "node:test"
+import { network } from "hardhat"
+import { getAddress, parseEther, zeroAddress, type Address } from "viem"
 
-describe("SubscribableService", function () {
+const { viem, networkHelpers } = await network.create()
 
-	let subscribableService: SubscribableServiceMock
-	let subscribableServiceAddress: string
-	let subscriptionPrice = 0.01 // ETH
+const subscriptionPrice = 0.01 // ETH
 
-	beforeEach(async () => {
-		const SubscribableService = await ethers.getContractFactory("SubscribableServiceMock")
-		let wei = ethers.parseEther(subscriptionPrice.toString())
-		subscribableService = await SubscribableService.deploy(wei)
-		await subscribableService.waitForDeployment()
-		subscribableServiceAddress = await subscribableService.getAddress()
+async function deploySubscribableService() {
+	return viem.deployContract("SubscribableServiceMock", [parseEther(subscriptionPrice.toString())])
+}
+
+type SubscribableService = Awaited<ReturnType<typeof deploySubscribableService>>
+
+describe("SubscribableService", { concurrency: false }, function () {
+	let subscribableService: SubscribableService
+
+	beforeEach(async function () {
+		subscribableService = await deploySubscribableService()
 	})
 
-	it("Should return subscription price", async function() {
-		let wei = ethers.parseEther(subscriptionPrice.toString())
-		expect(await subscribableService.subscriptionPrice()).to.be.equal(wei)
+	it("Should return subscription price", async function () {
+		const wei = parseEther(subscriptionPrice.toString())
+		assert.equal(await subscribableService.read.subscriptionPrice(), wei)
 	})
 
-	it("Should change subscriptionPrice", async function() {
-		let newPrice = subscriptionPrice * 2
-		let wei = ethers.parseEther(newPrice.toString())
-		await subscribableService.changePrice(wei)
-		expect(await subscribableService.subscriptionPrice()).to.be.equal(wei)
+	it("Should change subscriptionPrice", async function () {
+		const newPrice = subscriptionPrice * 2
+		const wei = parseEther(newPrice.toString())
+		await subscribableService.write.changePrice([wei])
+		assert.equal(await subscribableService.read.subscriptionPrice(), wei)
 	})
 
-	it("Should revert with AddressAlreadySubscribed", async function() {
-		var price = await subscribableService.subscriptionPrice()
-		await subscribableService.subscribe(subscribableServiceAddress, { value: price })
-		await expect(subscribableService.subscribe(subscribableServiceAddress, { value: price })).to.be.revertedWithCustomError(subscribableService, "AddressAlreadySubscribed")
+	it("Should revert with AddressAlreadySubscribed", async function () {
+		const price = await subscribableService.read.subscriptionPrice()
+		await subscribableService.write.subscribe([subscribableService.address], { value: price })
+		await viem.assertions.revertWithCustomError(
+			subscribableService.write.subscribe([subscribableService.address], { value: price }),
+			subscribableService,
+			"AddressAlreadySubscribed",
+		)
 	})
 
-	it("Should revert with CallerNotSubscribed", async function() {
-		await expect(subscribableService.subscribableServiceFunction()).to.be.revertedWithCustomError(subscribableService, "CallerNotSubscribed")
+	it("Should revert with CallerNotSubscribed", async function () {
+		await viem.assertions.revertWithCustomError(
+			subscribableService.read.subscribableServiceFunction(),
+			subscribableService,
+			"CallerNotSubscribed",
+		)
 	})
 
-	it("Should revert with InvalidSubscriptionPrice", async function() {
-		var price = await subscribableService.subscriptionPrice()
-		await expect(subscribableService.subscribe(subscribableServiceAddress, { value: price - 1n })).to.be.revertedWithCustomError(subscribableService, "InvalidSubscriptionPrice")
+	it("Should revert with InvalidSubscriptionPrice", async function () {
+		const price = await subscribableService.read.subscriptionPrice()
+		await viem.assertions.revertWithCustomError(
+			subscribableService.write.subscribe([subscribableService.address], { value: price - 1n }),
+			subscribableService,
+			"InvalidSubscriptionPrice",
+		)
 	})
 
-	it("Should return not subscribed", async function() {
-		expect(await subscribableService.isSubscribed(subscribableServiceAddress)).to.be.false
+	it("Should return not subscribed", async function () {
+		assert.equal(await subscribableService.read.isSubscribed([subscribableService.address]), false)
 	})
 
-	it("Should return subscribed", async function() {
-		var price = await subscribableService.subscriptionPrice()
-		await subscribableService.subscribe(subscribableServiceAddress, { value: price })
-		expect(await subscribableService.isSubscribed(subscribableServiceAddress)).to.be.true
+	it("Should return subscribed", async function () {
+		const price = await subscribableService.read.subscriptionPrice()
+		await subscribableService.write.subscribe([subscribableService.address], { value: price })
+		assert.equal(await subscribableService.read.isSubscribed([subscribableService.address]), true)
 	})
 
-	it("Should return correct collected fees", async function() {
-		expect(await subscribableService.collectedFees()).to.be.equal(0)
-		var price = await subscribableService.subscriptionPrice()
-		await subscribableService.subscribe(subscribableServiceAddress, { value: price })
-		expect(await subscribableService.collectedFees()).to.be.equal(price)
+	it("Should return correct collected fees", async function () {
+		assert.equal(await subscribableService.read.collectedFees(), 0n)
+		const price = await subscribableService.read.subscriptionPrice()
+		await subscribableService.write.subscribe([subscribableService.address], { value: price })
+		assert.equal(await subscribableService.read.collectedFees(), price)
 	})
 
-	it("Should withdraw all fees", async function() {
-		// Subscribe to add some collected fees
-		var price = await subscribableService.subscriptionPrice()
-		await subscribableService.subscribe(subscribableServiceAddress, { value: price })
-		// Capture the current owner's balance and withdraw
-		const [owner] = await ethers.getSigners()
-		var balance = await ethers.provider.getBalance(owner.address)
-		await subscribableService.withdraw() // This incurs a gas cost on the owner
-		// Verify balances and collected fees
-		var updatedBalance = await ethers.provider.getBalance(owner.address)
-		expect(updatedBalance > balance).to.be.true
-		expect(await subscribableService.collectedFees()).to.be.equal(0)
+	it("Should withdraw all fees", async function () {
+		const price = await subscribableService.read.subscriptionPrice()
+		await subscribableService.write.subscribe([subscribableService.address], { value: price })
+		const ownerAddress = await deployerAddress()
+		const publicClient = await viem.getPublicClient()
+		const balance = await publicClient.getBalance({ address: ownerAddress })
+		await subscribableService.write.withdraw()
+		const updatedBalance = await publicClient.getBalance({ address: ownerAddress })
+		// The subscription fee the owner receives is larger than the gas paid to withdraw it.
+		assert.equal(updatedBalance > balance, true)
+		assert.equal(await subscribableService.read.collectedFees(), 0n)
 	})
 
-	it("Should return correct subscribers", async function() {
-		expect(await subscribableService.currentSubscribers()).to.be.empty
-		var price = await subscribableService.subscriptionPrice()
-		await subscribableService.subscribe(subscribableServiceAddress, { value: price })
-		var subscribers = await subscribableService.currentSubscribers()
-		expect(subscribers).to.not.be.empty
-		expect(subscribers[0]).to.be.equal(subscribableServiceAddress)
+	it("Should return correct subscribers", async function () {
+		assert.equal((await subscribableService.read.currentSubscribers()).length, 0)
+		const price = await subscribableService.read.subscriptionPrice()
+		await subscribableService.write.subscribe([subscribableService.address], { value: price })
+		const subscribers = await subscribableService.read.currentSubscribers()
+		assert.notEqual(subscribers.length, 0)
+		assert.equal(getAddress(subscribers[0]!), getAddress(subscribableService.address))
 	})
 
-	it("Should succeed with subscribable service call", async function() {
-		const [owner] = await ethers.getSigners()
-		var price = await subscribableService.subscriptionPrice()
-		await subscribableService.subscribe(owner.address, { value: price })
-		expect(await subscribableService.subscribableServiceFunction()).to.be.true
+	it("Should succeed with subscribable service call", async function () {
+		const price = await subscribableService.read.subscriptionPrice()
+		await subscribableService.write.subscribe([await deployerAddress()], { value: price })
+		assert.equal(await subscribableService.read.subscribableServiceFunction(), true)
 	})
 
 	it("Should fail with OnlyOwner", async function () {
-		var onlyOwner = "Ownable: caller is not the owner"
-		await sendEth(1, ZeroAddress)
-		const impersonatedSigner = await impersonate(ZeroAddress)
-		await expect(subscribableService.connect(impersonatedSigner).changePrice(500)).to.be.revertedWith(onlyOwner)
-		await expect(subscribableService.connect(impersonatedSigner).withdraw()).to.be.revertedWith(onlyOwner)
+		const onlyOwner = "Ownable: caller is not the owner"
+		await sendEth(1, zeroAddress)
+		const impersonatedSigner = await impersonate(zeroAddress)
+		await viem.assertions.revertWith(
+			subscribableService.write.changePrice([500n], { account: impersonatedSigner.account }),
+			onlyOwner,
+		)
+		await viem.assertions.revertWith(
+			subscribableService.write.withdraw({ account: impersonatedSigner.account }),
+			onlyOwner,
+		)
 	})
 
-	async function impersonate(account: string): Promise<SignerWithAddress> {
-		await ethers.provider.send("hardhat_impersonateAccount", [account]);
-		return ethers.getSigner(account)
+	async function impersonate(account: Address) {
+		await networkHelpers.impersonateAccount(account)
+		const wallet = await viem.getWalletClient(account)
+		if (wallet.account === undefined) throw new Error("Impersonated wallet has no account")
+		return wallet
 	}
 
-	async function sendAmount(amount: bigint, address: string): Promise<TransactionResponse> {
-		const accounts = await ethers.getSigners()
-		const signer = accounts[0]
-		return signer.sendTransaction({ to: address, value: amount })
+	async function deployerAddress(): Promise<Address> {
+		const [owner] = await viem.getWalletClients()
+		if (owner?.account === undefined) throw new Error("Hardhat network did not provide an account")
+		return getAddress(owner.account.address)
 	}
 
-	async function sendEth(ether: number, address: string): Promise<TransactionResponse> {
-		return sendAmount(ethers.parseEther(ether.toString()), address)
+	async function sendEth(ether: number, to: Address) {
+		const [sender] = await viem.getWalletClients()
+		if (sender?.account === undefined) throw new Error("Hardhat network did not provide an account")
+		return sender.sendTransaction({ to, value: parseEther(ether.toString()) })
 	}
 })

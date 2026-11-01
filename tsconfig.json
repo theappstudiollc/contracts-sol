@@ -1,13 +1,14 @@
 {
     "compilerOptions": {
 		"target": "es2020",
-		"module": "commonjs",
+		"module": "esnext",
+		"moduleResolution": "bundler",
 		"strict": true,
 		"esModuleInterop": true,
 		"outDir": "dist",
 		"declaration": true
     },
-    "include": ["./test", "./typechain-types"],
+    "include": ["./test"],
     "files": ["./hardhat.config.ts"],
     "exclude": ["dist", "node_modules"]
 }

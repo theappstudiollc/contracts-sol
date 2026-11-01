@@ -1,28 +1,19 @@
-import { HardhatUserConfig } from "hardhat/config"
-import "@nomicfoundation/hardhat-toolbox";
-import "@nomicfoundation/hardhat-chai-matchers"
-import "@typechain/hardhat"
-import "hardhat-gas-reporter"
-import "solidity-coverage"
+import hardhatToolboxViem from "@nomicfoundation/hardhat-toolbox-viem"
+import { defineConfig } from "hardhat/config"
 
-// You need to export an object to set up your config
-// Go to https://hardhat.org/config/ to learn more
-
-const config: HardhatUserConfig = {
+// solc 0.8.12 does not accept the osaka hardfork. Leave evmVersion unset.
+const config = defineConfig({
+	plugins: [hardhatToolboxViem],
 	solidity: {
 		compilers: [
 			{
 				version: "0.8.12",
 				settings: {
-					optimizer: { enabled: true }
-				}
-			}
-		]
+					optimizer: { enabled: true },
+				},
+			},
+		],
 	},
-	gasReporter: {
-		enabled: true,
-		currency: "USD",
-	},
-}
+})
 
 export default config

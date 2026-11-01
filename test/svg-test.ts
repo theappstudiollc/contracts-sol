@@ -89,10 +89,7 @@ describe("SVG", { concurrency: false }, function () {
 		assert.equal(await svg.read.createElement(["path", "", ""]), "<path/>")
 		assert.equal(await svg.read.createElement(["path", " id='name'", ""]), "<path id='name'/>")
 		assert.equal(await svg.read.createElement(["path", "", "contents"]), "<path>contents</path>")
-		assert.equal(
-			await svg.read.createElement(["path", " id='name'", "contents"]),
-			"<path id='name'>contents</path>",
-		)
+		assert.equal(await svg.read.createElement(["path", " id='name'", "contents"]), "<path id='name'>contents</path>")
 	})
 
 	it("Should generate rgb color attribute values", async function () {
@@ -158,11 +155,7 @@ describe("SVG", { concurrency: false }, function () {
 	})
 
 	it("Should revert with RatioInvalid", async function () {
-		await viem.assertions.revertWithCustomError(
-			svg.read.mixColors([black, white, 101, 100]),
-			svg,
-			"RatioInvalid",
-		)
+		await viem.assertions.revertWithCustomError(svg.read.mixColors([black, white, 101, 100]), svg, "RatioInvalid")
 	})
 
 	it("Should mix colors matching black", async function () {

@@ -104,8 +104,7 @@ describe("OnChain", { concurrency: false }, function () {
 			`${colorAttribute}${await onChain.read.continuesWith([sizeAttribute])}`,
 		])
 		const image = await onChain.read.keyValueString(["image", await onChain.read.svgImageURI([simpleSvgImage()])])
-		const contents =
-			`${name}${await onChain.read.continuesWith([attributes])}${await onChain.read.continuesWith([image])}`
+		const contents = `${name}${await onChain.read.continuesWith([attributes])}${await onChain.read.continuesWith([image])}`
 		return onChain.read.dictionary([contents]) as Promise<string>
 	}
 

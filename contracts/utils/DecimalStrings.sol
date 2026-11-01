@@ -3,7 +3,6 @@ pragma solidity ^0.8.0;
 
 /// @dev String operations with decimals
 library DecimalStrings {
-
 	/// @dev Converts a `uint256` to its ASCII `string` representation with decimal places.
 	function toDecimalString(uint256 value, uint256 decimals, bool isNegative) internal pure returns (bytes memory) {
 		// Inspired by OpenZeppelin's implementation - MIT license
@@ -11,7 +10,8 @@ library DecimalStrings {
 
 		uint256 temp = value;
 		uint256 characters = 0;
-		unchecked { // `characters` upper-bounded by factor of 10, `decimals` not subtracted unless `characters` is <=
+		unchecked {
+			// `characters` upper-bounded by factor of 10, `decimals` not subtracted unless `characters` is <=
 			do {
 				characters++;
 				temp /= 10;
@@ -26,7 +26,8 @@ library DecimalStrings {
 		}
 		bytes memory buffer = new bytes(characters);
 		while (characters > temp) {
-			unchecked { // `characters` always >= 0, `characters` always < `buffer.length` (thus -1 is ok), `buffer[characters]` range is 46,48-57
+			unchecked {
+				// `characters` always >= 0, `characters` always < `buffer.length` (thus -1 is ok), `buffer[characters]` range is 46,48-57
 				characters -= 1;
 				if (decimals > 0 && (buffer.length - characters - 1) == decimals) {
 					buffer[characters] = bytes1(uint8(46));

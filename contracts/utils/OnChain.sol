@@ -5,11 +5,10 @@ import "@openzeppelin/contracts/utils/Base64.sol";
 
 /// @title OnChain metadata support library
 /**
-* @dev These methods are best suited towards view/pure only function calls (ALL the way through the call stack).
-* Do not waste gas using these methods in functions that also update state, unless your need requires it.
-*/
+ * @dev These methods are best suited towards view/pure only function calls (ALL the way through the call stack).
+ * Do not waste gas using these methods in functions that also update state, unless your need requires it.
+ */
 library OnChain {
-
 	/// Returns the prefix needed for a base64-encoded on chain svg image
 	function baseSvgImageURI() internal pure returns (string memory) {
 		return "data:image/svg+xml;base64,";
@@ -33,7 +32,11 @@ library OnChain {
 	/// @param contents2 The second content to join
 	/// @param contents3 The third content to join
 	/// @return A string that represent all contents joined with commas
-	function commaSeparated(string memory contents1, string memory contents2, string memory contents3) internal pure returns (string memory) {
+	function commaSeparated(
+		string memory contents1,
+		string memory contents2,
+		string memory contents3
+	) internal pure returns (string memory) {
 		return string.concat(commaSeparated(contents1, contents2), continuesWith(contents3));
 	}
 
@@ -43,7 +46,12 @@ library OnChain {
 	/// @param contents3 The third content to join
 	/// @param contents4 The fourth content to join
 	/// @return A string that represent all contents joined with commas
-	function commaSeparated(string memory contents1, string memory contents2, string memory contents3, string memory contents4) internal pure returns (string memory) {
+	function commaSeparated(
+		string memory contents1,
+		string memory contents2,
+		string memory contents3,
+		string memory contents4
+	) internal pure returns (string memory) {
 		return string.concat(commaSeparated(contents1, contents2, contents3), continuesWith(contents4));
 	}
 
@@ -54,7 +62,13 @@ library OnChain {
 	/// @param contents4 The fourth content to join
 	/// @param contents5 The fifth content to join
 	/// @return A string that represent all contents joined with commas
-	function commaSeparated(string memory contents1, string memory contents2, string memory contents3, string memory contents4, string memory contents5) internal pure returns (string memory) {
+	function commaSeparated(
+		string memory contents1,
+		string memory contents2,
+		string memory contents3,
+		string memory contents4,
+		string memory contents5
+	) internal pure returns (string memory) {
 		return string.concat(commaSeparated(contents1, contents2, contents3, contents4), continuesWith(contents5));
 	}
 
@@ -66,8 +80,19 @@ library OnChain {
 	/// @param contents5 The fifth content to join
 	/// @param contents6 The sixth content to join
 	/// @return A string that represent all contents joined with commas
-	function commaSeparated(string memory contents1, string memory contents2, string memory contents3, string memory contents4, string memory contents5, string memory contents6) internal pure returns (string memory) {
-		return string.concat(commaSeparated(contents1, contents2, contents3, contents4, contents5), continuesWith(contents6));
+	function commaSeparated(
+		string memory contents1,
+		string memory contents2,
+		string memory contents3,
+		string memory contents4,
+		string memory contents5,
+		string memory contents6
+	) internal pure returns (string memory) {
+		return
+			string.concat(
+				commaSeparated(contents1, contents2, contents3, contents4, contents5),
+				continuesWith(contents6)
+			);
 	}
 
 	/// Returns the contents prefixed by a comma
@@ -90,7 +115,7 @@ library OnChain {
 	/// @param value The value of pair, as an array
 	/// @return A string that is suitable for inclusion in a larger dictionary
 	function keyValueArray(string memory key, string memory value) internal pure returns (string memory) {
-		return string.concat("\"", key, "\":[", value, "]");
+		return string.concat('"', key, '":[', value, "]");
 	}
 
 	/// Returns an unwrapped key/value pair where the value is a string
@@ -98,7 +123,7 @@ library OnChain {
 	/// @param value The value of pair, as a string
 	/// @return A string that is suitable for inclusion in a larger dictionary
 	function keyValueString(string memory key, string memory value) internal pure returns (string memory) {
-		return string.concat("\"", key, "\":\"", value, "\"");
+		return string.concat('"', key, '":"', value, '"');
 	}
 
 	/// Encodes an SVG as base64 and prefixes it with a URI scheme suitable for on-chain data
@@ -120,9 +145,6 @@ library OnChain {
 	/// @param value The value of the trait
 	/// @return A string that can be embedded within a larger array of attributes
 	function traitAttribute(string memory name, string memory value) internal pure returns (string memory) {
-		return dictionary(commaSeparated(
-			keyValueString("trait_type", name),
-			keyValueString("value", value)
-		));
+		return dictionary(commaSeparated(keyValueString("trait_type", name), keyValueString("value", value)));
 	}
 }

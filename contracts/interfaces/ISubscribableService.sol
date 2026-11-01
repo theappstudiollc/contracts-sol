@@ -3,7 +3,6 @@ pragma solidity ^0.8.0;
 
 /// @title Interface for definiting a subscribable service
 interface ISubscribableService {
-
 	/// Returns the one-time price (in Wei) for access to all functions in a subscribable service
 	function subscriptionPrice() external returns (uint256);
 

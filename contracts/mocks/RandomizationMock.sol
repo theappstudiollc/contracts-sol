@@ -5,7 +5,6 @@ import "../utils/Randomization.sol";
 
 /// @title Randomization Mock
 contract RandomizationMock {
-
 	/// @dev Trailing `_` allows us to pass Slither tests, while also communicating that this value is not public
 	uint256 internal seed_;
 

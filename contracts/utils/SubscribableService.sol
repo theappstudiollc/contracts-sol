@@ -18,11 +18,10 @@ error InvalidSubscriptionPrice();
 /// @dev This contract is meant to be a subclass of a contract that provides a service
 /// @notice Subclassors should not forget to include some kind of withdraw function that provides access to the subscription fees
 abstract contract SubscribableService is ISubscribableService, Context {
-
 	/// Contains information about subscribers
 	struct Subscribers {
 		address[] addresses;
-		mapping (address => bool) lookup;
+		mapping(address => bool) lookup;
 	}
 
 	/// The collection of subscribers to this service

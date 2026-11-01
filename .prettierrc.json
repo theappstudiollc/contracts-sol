@@ -1,0 +1,19 @@
+{
+	"plugins": ["prettier-plugin-solidity"],
+	"useTabs": true,
+	"semi": false,
+	"singleQuote": false,
+	"trailingComma": "all",
+	"printWidth": 120,
+	"overrides": [
+		{
+			"files": "*.sol",
+			"options": {
+				"parser": "slang",
+				"useTabs": true,
+				"tabWidth": 4,
+				"compiler": "0.8.12"
+			}
+		}
+	]
+}

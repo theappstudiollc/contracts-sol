@@ -5,7 +5,6 @@ import "../utils/OnChain.sol";
 
 /// @title OnChain Mock
 contract OnChainMock {
-
 	/// Returns the prefix needed for a base64-encoded on chain svg image
 	function baseSvgImageURI() external pure returns (string memory) {
 		return OnChain.baseSvgImageURI();
@@ -22,22 +21,44 @@ contract OnChainMock {
 	}
 
 	/// Returns the contents joined with commas between them
-	function commaSeparated(string memory contents1, string memory contents2, string memory contents3) external pure returns (string memory) {
+	function commaSeparated(
+		string memory contents1,
+		string memory contents2,
+		string memory contents3
+	) external pure returns (string memory) {
 		return OnChain.commaSeparated(contents1, contents2, contents3);
 	}
 
 	/// Returns the contents joined with commas between them
-	function commaSeparated(string memory contents1, string memory contents2, string memory contents3, string memory contents4) external pure returns (string memory) {
+	function commaSeparated(
+		string memory contents1,
+		string memory contents2,
+		string memory contents3,
+		string memory contents4
+	) external pure returns (string memory) {
 		return OnChain.commaSeparated(contents1, contents2, contents3, contents4);
 	}
 
 	/// Returns the contents joined with commas between them
-	function commaSeparated(string memory contents1, string memory contents2, string memory contents3, string memory contents4, string memory contents5) external pure returns (string memory) {
+	function commaSeparated(
+		string memory contents1,
+		string memory contents2,
+		string memory contents3,
+		string memory contents4,
+		string memory contents5
+	) external pure returns (string memory) {
 		return OnChain.commaSeparated(contents1, contents2, contents3, contents4, contents5);
 	}
 
 	/// Returns the contents joined with commas between them
-	function commaSeparated(string memory contents1, string memory contents2, string memory contents3, string memory contents4, string memory contents5, string memory contents6) external pure returns (string memory) {
+	function commaSeparated(
+		string memory contents1,
+		string memory contents2,
+		string memory contents3,
+		string memory contents4,
+		string memory contents5,
+		string memory contents6
+	) external pure returns (string memory) {
 		return OnChain.commaSeparated(contents1, contents2, contents3, contents4, contents5, contents6);
 	}
 

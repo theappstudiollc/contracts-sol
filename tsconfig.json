@@ -1,14 +1,15 @@
 {
-    "compilerOptions": {
+	"compilerOptions": {
 		"target": "es2020",
 		"module": "esnext",
 		"moduleResolution": "bundler",
 		"strict": true,
 		"esModuleInterop": true,
+		"skipLibCheck": true,
 		"outDir": "dist",
 		"declaration": true
-    },
-    "include": ["./test"],
-    "files": ["./hardhat.config.ts"],
-    "exclude": ["dist", "node_modules"]
+	},
+	"include": ["./test"],
+	"files": ["./hardhat.config.ts"],
+	"exclude": ["dist", "node_modules"]
 }

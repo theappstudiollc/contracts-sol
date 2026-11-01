@@ -1,0 +1,11 @@
+node_modules
+artifacts
+cache
+coverage
+coverage.json
+dist
+yarn.lock
+# existing product editor file; changing it is an escalation
+.devcontainer
+# tests folder is read-only on the developer branch; three suites still need wrapping
+test

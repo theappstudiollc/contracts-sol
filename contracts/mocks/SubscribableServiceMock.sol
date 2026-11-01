@@ -8,8 +8,7 @@ import "../utils/SubscribableService.sol";
 /// @title Mock class for unit testing SubscribableService.sol
 /// @dev Also serves as a sample for implementing a SubscribableService
 contract SubscribableServiceMock is SubscribableService, Ownable {
-
-	constructor(uint256 price) SubscribableService(price) { }
+	constructor(uint256 price) SubscribableService(price) {}
 
 	/// Sample function that can only be accessed by subscribers
 	function subscribableServiceFunction() external view onlySubscriber returns (bool) {

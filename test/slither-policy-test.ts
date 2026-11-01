@@ -49,17 +49,10 @@ describe("Slither policy", function () {
 		for (const key of Object.keys(parsed)) assert.equal(key.startsWith("exclude"), false, key)
 
 		const detectors = detectorsOf(parsed.detectors_to_exclude)
-		assert.ok(detectors.includes("pragma"))
-		const lines = readText("LINT-EXCEPTIONS.md").split("\n")
-		for (const detector of detectors) {
-			const line = lines.find((item) => item.startsWith(`${detector}:`))
-			assert.ok(line, detector)
-			assert.ok(line.slice(detector.length + 1).trim().length > 0, detector)
-		}
+		assert.deepEqual(detectors, ["pragma"])
 	})
 
-	it("Records each line-level Slither exception above the line, with one detector and a file", function () {
-		const exceptions = readText("LINT-EXCEPTIONS.md").split("\n")
+	it("Puts each line-level Slither exception above the line it covers, with one detector and a reason comment", function () {
 		for (const absolute of solidityFiles(join(packageRoot, "contracts"))) {
 			const relative = absolute
 				.slice(packageRoot.length + 1)
@@ -74,9 +67,8 @@ describe("Slither policy", function () {
 				const next = lines[index + 1]
 				assert.ok(next !== undefined && next.trim() !== "" && !next.trim().startsWith("//"), relative)
 				assert.ok(!next.trim().startsWith("/*") && !next.trim().startsWith("*"), relative)
-				const detector = matched[1]
-				const recorded = exceptions.some((item) => item.startsWith(`${detector}:`) && item.includes(relative))
-				assert.ok(recorded, `${detector} ${relative}`)
+				const reason = lines[index - 1]?.trim() ?? ""
+				assert.ok(reason.startsWith("//") && !reason.includes("slither-disable"), `${relative}:${index + 1}`)
 			}
 		}
 	})

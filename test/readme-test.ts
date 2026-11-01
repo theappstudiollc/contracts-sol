@@ -117,12 +117,13 @@ describe("README", function () {
 		assert.ok(paragraph)
 	})
 
-	it("Explains that detector exceptions go in the Slither config and the lint exceptions list", function () {
+	it("Explains that Slither exceptions go in the Slither config or in a commented line-level disable", function () {
 		const paragraph = paragraphs(readme()).find(
-			(item) => item.includes("slither.config.json") && item.includes("LINT-EXCEPTIONS.md"),
+			(item) => item.includes("slither.config.json") && item.includes("slither-disable-next-line"),
 		)
 		assert.ok(paragraph)
 		assert.match(paragraph, /detector/i)
+		assert.match(paragraph, /pragma/)
 	})
 
 	it("Names the MIT license", function () {

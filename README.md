@@ -48,7 +48,7 @@ The test mocks are not part of the package.
 
 Slither 0.11.6 must be on the PATH. The product's `.devcontainer` provides it.
 
-A detector exception is a detector named in `detectors_to_exclude` in `slither.config.json`, with its reason on one line in `LINT-EXCEPTIONS.md`.
+A Slither exception is either a detector named in `detectors_to_exclude` in `slither.config.json` or a `// slither-disable-next-line <detector>` comment directly above the line it covers, with its reason in a comment on the line above that. The `pragma` detector is excluded because OpenZeppelin's own sources declare `^0.8.20` and `^0.8.24`, and this library cannot align them.
 
 ## License
 

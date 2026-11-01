@@ -1,20 +1,55 @@
-# CONTRACTS-SOL
+# @theappstudio/solidity
 
-Solidity-based libraries for supporting ERC-721 and ERC-1155 smart contracts
+Solidity libraries for supporting ERC-721 and ERC-1155 smart contracts. This is version 1.0.0.
 
-Currently the feature-set is kept small to ensure that your contract size remains under the 24kb contract size limit. Also expect that the API may change before the 1.0.0 release.
+## Install
 
-Available as a scoped package. Add it to `package.json`:
-
-```
-"@theappstudio/solidity": "0.9.9"
-```
-
-and import it in your solidity file:
+Install the package with npm:
 
 ```
-import "@theappstudio/solidity/contracts/utils/DecimalStrings.sol";
-import "@theappstudio/solidity/contracts/utils/OnChain.sol";
-import "@theappstudio/solidity/contracts/utils/Randomization.sol";
-import "@theappstudio/solidity/contracts/utils/SVG.sol";
+npm install @theappstudio/solidity
 ```
+
+Or with Yarn:
+
+```
+yarn add @theappstudio/solidity
+```
+
+`@openzeppelin/contracts` `^5.6.1` is a peer dependency the consuming project installs.
+
+Published sources declare `pragma solidity ^0.8.24`.
+
+## Import
+
+Import a library by name:
+
+```solidity
+import { SVG } from "@theappstudio/solidity/contracts/utils/SVG.sol";
+```
+
+## Package contents
+
+The test mocks are not part of the package.
+
+- `contracts/utils/DecimalStrings.sol` — Decimal string operations
+- `contracts/utils/OnChain.sol` — OnChain metadata support library
+- `contracts/utils/Randomization.sol` — Randomization library
+- `contracts/utils/RandomizationErrors.sol` — When the percentages array sum up to more than 100
+- `contracts/utils/SVG.sol` — SVG image library
+- `contracts/utils/SVGErrors.sol` — When the ratio percentage provided to a function is > 100
+- `contracts/utils/SubscribableService.sol` — Support contract for enabling subscriptions to services
+- `contracts/interfaces/ISVGTypes.sol` — ISVG image library types interface
+- `contracts/interfaces/ISubscribableService.sol` — Interface for defining a subscribable service
+
+## Verify
+
+`yarn verify` runs typecheck, lint, format check, Slither, and the tests, in that order.
+
+Slither 0.11.6 must be on the PATH. The product's `.devcontainer` provides it.
+
+A detector exception is a detector named in `detectors_to_exclude` in `slither.config.json`, with its reason on one line in `LINT-EXCEPTIONS.md`.
+
+## License
+
+Released under the MIT license.

@@ -98,7 +98,7 @@ library OnChain {
 
 	/// @notice Returns the contents prefixed by a comma
 	/// @dev This is used to append multiple attributes into the json
-	/// @param contents The contents with which to prefix
+	/// @param contents The contents that receive the comma
 	/// @return A string of the contents prefixed with a comma
 	function continuesWith(string memory contents) internal pure returns (string memory) {
 		return string.concat(",", contents);

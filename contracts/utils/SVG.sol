@@ -50,10 +50,12 @@ library SVG {
 			);
 	}
 
-	/// @notice Returns an RGB string suitable as an attribute for SVG elements based on the supplied Color and ColorType
-	/// @dev includes necessary leading space for all types _except_ None
+	/// @notice Returns an SVG color attribute for the given `ISVGTypes.ColorAttribute` and value: ` fill='value'` for
+	/// `Fill`, ` stop-color='value'` for `Stop` and ` stroke='value'` otherwise, where the value is already formatted,
+	/// such as the result of `colorAttributeRGBValue` or `colorAttributeURLValue`
+	/// @dev The result always starts with a space
 	/// @param attribute The `ISVGTypes.ColorAttribute` of the desired attribute
-	/// @param value The converted color value
+	/// @param value The already formatted color value
 	/// @return a string representing a color attribute in an SVG element
 	function colorAttribute(
 		ISVGTypes.ColorAttribute attribute,
@@ -66,7 +68,7 @@ library SVG {
 
 	/// @notice Returns an RGB color attribute value
 	/// @param color The `ISVGTypes.Color` of the color
-	/// @return a string representing the url attribute value
+	/// @return a string representing the rgb(r,g,b) value
 	function colorAttributeRGBValue(ISVGTypes.Color memory color) internal pure returns (string memory) {
 		return
 			_colorValue(
@@ -80,16 +82,17 @@ library SVG {
 	}
 
 	/// @notice Returns a URL color attribute value
-	/// @param url The url to the color
-	/// @return a string representing the url attribute value
+	/// @param url The id inside `url(#...)`
+	/// @return a string representing the `url(#id)` attribute value
 	function colorAttributeURLValue(string memory url) internal pure returns (string memory) {
 		return _colorValue(ISVGTypes.ColorAttributeKind.URL, url);
 	}
 
 	/// @notice Returns an `ISVGTypes.Color` that is brightened by the provided percentage
+	/// @dev Alpha is copied from `source` unchanged
 	/// @param source The `ISVGTypes.Color` to brighten
 	/// @param percentage The percentage of brightness to apply
-	/// @param minimumBump A minimum increase for each channel to ensure dark Colors also brighten
+	/// @param minimumBump A minimum increase for red, green, and blue so dark colors also brighten
 	/// @return color the brightened `ISVGTypes.Color`
 	function brightenColor(
 		ISVGTypes.Color memory source,
@@ -105,7 +108,7 @@ library SVG {
 	/// Returns an `ISVGTypes.Color` based on a packed representation of r, g, and b
 	/// @notice Useful for code where you want to utilize rgb hex values provided by a designer (e.g. #835525)
 	/// @dev Alpha will be hard-coded to 100% opacity
-	/// @param packedColor The `ISVGTypes.Color` to convert, e.g. 0x835525
+	/// @param packedColor A packed `uint24` RGB value such as `0x835525`
 	/// @return color representing the packed input
 	function fromPackedColor(uint24 packedColor) internal pure returns (ISVGTypes.Color memory color) {
 		color.red = uint8(packedColor >> 16);
@@ -134,10 +137,11 @@ library SVG {
 		color.alpha = _mixComponents(color1.alpha, color2.alpha, ratioPercentage, totalPercentage);
 	}
 
-	/// @notice Returns a proportionally-randomized Color between the start and stop colors using a random Color seed
-	/// @dev Each component (r,g,b) will move proportionally together in the direction from start to stop
-	/// @param start The starting bound of the `ISVGTypes.Color` to randomize
-	/// @param stop The stopping bound of the `ISVGTypes.Color` to randomize
+	/// @notice Returns a proportionally-randomized color between the start and stop colors using a random color seed
+	/// @dev Uses one shared percent between the lower and upper bounds. Swapping start and stop does not change the
+	/// result, and alpha is `0xFF`
+	/// @param start One bound of the `ISVGTypes.Color` to randomize
+	/// @param stop The other bound of the `ISVGTypes.Color` to randomize
 	/// @param random An `ISVGTypes.Color` to use as a seed for randomization
 	/// @return color representing the result of the randomization
 	function randomizeColors(

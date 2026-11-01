@@ -1,6 +1,6 @@
 {
 	"name": "@theappstudio/solidity",
-	"version": "0.9.9",
+	"version": "1.0.0",
 	"type": "module",
 	"description": "Solidity-based libraries for supporting ERC-721 and ERC-1155 smart contracts",
 	"keywords": [
@@ -15,7 +15,8 @@
 	"license": "MIT",
 	"author": "DS Mitchell",
 	"files": [
-		"contracts/"
+		"contracts/utils",
+		"contracts/interfaces"
 	],
 	"repository": "git+https://github.com/theappstudiollc/contracts-sol.git",
 	"scripts": {
@@ -27,7 +28,7 @@
 		"lint": "eslint --max-warnings 0 test hardhat.config.ts && solhint --max-warnings 0 \"contracts/**/*.sol\"",
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",
-		"slither": "slither .",
+		"slither": "slither . --fail-pedantic",
 		"verify": "yarn typecheck && yarn lint && yarn format:check && yarn slither && yarn test"
 	},
 	"peerDependencies": {

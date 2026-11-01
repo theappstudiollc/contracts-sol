@@ -55,7 +55,7 @@ describe("Randomization", { concurrency: false }, function () {
 			buckets[bucket] = count + 1
 		}
 		for (let i = 0; i < buckets.length; i++) {
-			const result = buckets[i]! * 100 / 255
+			const result = (buckets[i]! * 100) / 255
 			const expected = i < percentages.length ? percentages[i]! : 1
 			closeTo(result, expected, 1, `bucket ${i}`)
 		}
@@ -71,7 +71,7 @@ describe("Randomization", { concurrency: false }, function () {
 			buckets[bucket] = count + 1
 		}
 		for (let i = 0; i < buckets.length; i++) {
-			const result = buckets[i]! * 100 / 255
+			const result = (buckets[i]! * 100) / 255
 			const expected = i < percentages.length ? percentages[i]! : 1
 			closeTo(result, expected, 1, `bucket ${i}`)
 		}

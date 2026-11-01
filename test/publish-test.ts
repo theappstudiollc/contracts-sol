@@ -23,7 +23,10 @@ const releasePackage = {
 	license: "MIT",
 	author: "DS Mitchell",
 	files: ["contracts/utils", "contracts/interfaces"],
-	repository: "git+https://github.com/theappstudiollc/contracts-sol.git",
+	repository: {
+		type: "git",
+		url: "git+https://github.com/theappstudiollc/contracts-sol.git",
+	},
 	scripts: {
 		coverage: "hardhat test --coverage",
 		build: "hardhat compile",

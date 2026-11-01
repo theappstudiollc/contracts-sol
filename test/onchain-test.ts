@@ -44,7 +44,10 @@ describe("OnChain", { concurrency: false }, function () {
 		assert.equal(await onChain.read.commaSeparated(["test1", "test2", "test3", "test4"]), "test1,test2,test3,test4")
 
 		assert.equal(await onChain.read.commaSeparated(["", "", "", "", ""]), ",,,,")
-		assert.equal(await onChain.read.commaSeparated(["test1", "test2", "test3", "test4", "test5"]), "test1,test2,test3,test4,test5")
+		assert.equal(
+			await onChain.read.commaSeparated(["test1", "test2", "test3", "test4", "test5"]),
+			"test1,test2,test3,test4,test5",
+		)
 
 		assert.equal(await onChain.read.commaSeparated(["", "", "", "", "", ""]), ",,,,,")
 		assert.equal(
@@ -101,12 +104,17 @@ describe("OnChain", { concurrency: false }, function () {
 			`${colorAttribute}${await onChain.read.continuesWith([sizeAttribute])}`,
 		])
 		const image = await onChain.read.keyValueString(["image", await onChain.read.svgImageURI([simpleSvgImage()])])
-		const contents = `${name}${await onChain.read.continuesWith([attributes])}${await onChain.read.continuesWith([image])}`
+		const contents =
+			`${name}${await onChain.read.continuesWith([attributes])}${await onChain.read.continuesWith([image])}`
 		return onChain.read.dictionary([contents]) as Promise<string>
 	}
 
 	function simpleSvgImage() {
-		return "<svg viewBox='0 0 1 2' xmlns='http://www.w3.org/2000/svg' version='1.1'><path id='bottom' d='M0 2 L1 2 1 1 0 1 Z' fill='rgb(65,176,246)'/><path id='top' d='M0 1 L1 1 1 0 0 0 Z' fill='rgb(240,240,240)'/></svg>"
+		return (
+			"<svg viewBox='0 0 1 2' xmlns='http://www.w3.org/2000/svg' version='1.1'>" +
+			"<path id='bottom' d='M0 2 L1 2 1 1 0 1 Z' fill='rgb(65,176,246)'/>" +
+			"<path id='top' d='M0 1 L1 1 1 0 0 0 Z' fill='rgb(240,240,240)'/></svg>"
+		)
 	}
 
 	function expectValidJson(input: unknown, ...expectedKeys: string[]) {

@@ -4,7 +4,7 @@ import { network } from "hardhat"
 
 const { viem } = await network.create()
 
-type Color = { red: number, green: number, blue: number, alpha: number }
+type Color = { red: number; green: number; blue: number; alpha: number }
 
 async function deploySvg() {
 	return viem.deployContract("SVGMock")
@@ -89,7 +89,10 @@ describe("SVG", { concurrency: false }, function () {
 		assert.equal(await svg.read.createElement(["path", "", ""]), "<path/>")
 		assert.equal(await svg.read.createElement(["path", " id='name'", ""]), "<path id='name'/>")
 		assert.equal(await svg.read.createElement(["path", "", "contents"]), "<path>contents</path>")
-		assert.equal(await svg.read.createElement(["path", " id='name'", "contents"]), "<path id='name'>contents</path>")
+		assert.equal(
+			await svg.read.createElement(["path", " id='name'", "contents"]),
+			"<path id='name'>contents</path>",
+		)
 	})
 
 	it("Should generate rgb color attribute values", async function () {
@@ -133,8 +136,16 @@ describe("SVG", { concurrency: false }, function () {
 		expectColorToEqual(await svg.read.brightenColor([black, 3, 0]), 0x000000, "black->black")
 		expectColorToEqual(await svg.read.brightenColor([black, 3, 1]), 0x010101, "black->one")
 		expectColorToEqual(await svg.read.brightenColor([one, 3, 0]), 0x010101, "one->one")
-		expectColorToEqual(await svg.read.brightenColor([{ red: 0x21, green: 0x21, blue: 0x21, alpha: 0xff }, 3, 0]), 0x212121, "before threshold")
-		expectColorToEqual(await svg.read.brightenColor([{ red: 0x22, green: 0x22, blue: 0x22, alpha: 0xff }, 3, 0]), 0x232323, "after threshold")
+		expectColorToEqual(
+			await svg.read.brightenColor([{ red: 0x21, green: 0x21, blue: 0x21, alpha: 0xff }, 3, 0]),
+			0x212121,
+			"before threshold",
+		)
+		expectColorToEqual(
+			await svg.read.brightenColor([{ red: 0x22, green: 0x22, blue: 0x22, alpha: 0xff }, 3, 0]),
+			0x232323,
+			"after threshold",
+		)
 		expectColorToEqual(await svg.read.brightenColor([white, 3, 0]), 0xffffff, "max limit")
 		expectColorToEqual(await svg.read.brightenColor([white, 3, 1]), 0xffffff, "max limit + 1")
 	})

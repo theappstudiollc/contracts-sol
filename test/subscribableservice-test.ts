@@ -105,20 +105,24 @@ describe("SubscribableService", { concurrency: false }, function () {
 	})
 
 	it("Should fail with OnlyOwner", async function () {
-		const onlyOwner = "Ownable: caller is not the owner"
 		await sendEth(1, zeroAddress)
 		const impersonatedSigner = await impersonate(zeroAddress)
-		await viem.assertions.revertWith(
+		const caller = getAddress(impersonatedSigner.account.address)
+		await viem.assertions.revertWithCustomErrorWithArgs(
 			subscribableService.write.changePrice([500n], { account: impersonatedSigner.account }),
-			onlyOwner,
+			subscribableService,
+			"OwnableUnauthorizedAccount",
+			[caller],
 		)
-		await viem.assertions.revertWith(
+		await viem.assertions.revertWithCustomErrorWithArgs(
 			(
 				subscribableService.write.withdraw as (options: {
 					account: typeof impersonatedSigner.account
 				}) => Promise<unknown>
 			)({ account: impersonatedSigner.account }),
-			onlyOwner,
+			subscribableService,
+			"OwnableUnauthorizedAccount",
+			[caller],
 		)
 	})
 

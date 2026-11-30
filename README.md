@@ -44,7 +44,7 @@ The test mocks are not part of the package.
 
 ## Verify
 
-`yarn verify` runs typecheck, lint, format check, Slither, and the tests, in that order.
+`yarn verify` runs typecheck and lint together through `yarn lint`, then the format check, Slither, and the tests, in that order.
 
 Slither 0.11.6 must be on the PATH. The product's `.devcontainer` provides it.
 

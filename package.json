@@ -28,7 +28,7 @@
 		"test": "hardhat test",
 		"clean": "hardhat clean",
 		"typecheck": "tsc --noEmit",
-		"lint": "eslint --max-warnings 0 test hardhat.config.ts && solhint --max-warnings 0 \"contracts/**/*.sol\"",
+		"lint": "yarn typecheck && eslint --max-warnings 0 test hardhat.config.ts && solhint --max-warnings 0 \"contracts/**/*.sol\"",
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",
 		"slither": "slither . --fail-pedantic",

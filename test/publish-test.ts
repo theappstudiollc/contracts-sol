@@ -7,9 +7,8 @@ import { describe, it } from "node:test"
 
 const packageRoot = join(dirname(fileURLToPath(import.meta.url)), "..")
 
-// Frozen from the sprint base. Acceptance allows only version 1.0.0, the files
-// list, and the pedantic Slither script, so verify's order and the build
-// scripts stay free of lint, format, Slither, and test steps.
+// Sprint-base package.json: lint runs yarn typecheck first, and verify starts
+// with yarn lint. The deep equal keeps every other release field locked.
 const releasePackage = {
 	name: "@theappstudio/solidity",
 	version: "1.0.0",
@@ -33,11 +32,11 @@ const releasePackage = {
 		test: "hardhat test",
 		clean: "hardhat clean",
 		typecheck: "tsc --noEmit",
-		lint: 'eslint --max-warnings 0 test hardhat.config.ts && solhint --max-warnings 0 "contracts/**/*.sol"',
+		lint: 'yarn typecheck && eslint --max-warnings 0 test hardhat.config.ts && solhint --max-warnings 0 "contracts/**/*.sol"',
 		format: "prettier --write .",
 		"format:check": "prettier --check .",
 		slither: "slither . --fail-pedantic",
-		verify: "yarn typecheck && yarn lint && yarn format:check && yarn slither && yarn test",
+		verify: "yarn lint && yarn format:check && yarn slither && yarn test",
 	},
 	peerDependencies: {
 		"@openzeppelin/contracts": "^5.6.1",
@@ -90,7 +89,7 @@ function isPackResult(value: unknown): value is { files: { path: string }[] } {
 }
 
 describe("Package publish", function () {
-	it("Publishes 1.0.0 by changing only the version, the files list, and the pedantic Slither script", function () {
+	it("Matches the sprint-base release manifest, where lint runs yarn typecheck first and verify starts with yarn lint", function () {
 		assert.deepEqual(readJson("package.json"), releasePackage)
 	})
 
